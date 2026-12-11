@@ -57,7 +57,7 @@ h1.big{font-size:clamp(2.4rem,8vw,6.5rem);line-height:.95;letter-spacing:-.04em;
 <script src="config.js"></script>
 <script src="stories.js"></script>
 <script>
-const ADMIN='olahimola',DOMAIN='@tale-library.app';
+const ADMIN='olahimola',DOMAIN='@gmail.com';
 const CFG=window.TALE_CONFIG||{url:'',key:''},SEED=window.TALE_STORIES||[],CROWN='assets/default-cover.jpg';
 const $=s=>document.querySelector(s),app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -66,7 +66,10 @@ const sb=CFG.url&&window.supabase?window.supabase.createClient(CFG.url,CFG.key):
 let user=null;
 const L=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
 const api={
- async list(){if(sb){const{data}=await sb.from('stories').select('*').order('created_at');return data||[]}
+ async list(){if(sb){const{data,error}=await sb.from('stories').select('*').order('created_at');
+  if(error){window.dbError=error.message;return SEED}
+  if(!data.length){if(isAdmin()){for(const s of SEED)await sb.from('stories').upsert(s)}return SEED}
+  return data}
   let a=L('tale.stories');if(!a){a=SEED;localStorage.setItem('tale.stories',JSON.stringify(a))}return a},
  async save(s){s.updated_at=new Date().toISOString();
   if(sb){const{error}=await sb.from('stories').upsert(s);if(error)throw error;return}
@@ -93,10 +96,10 @@ async function home(){
  const a=await api.list();
  app.innerHTML=`<h1 class="big">Stories worth<br>staying up for.</h1>
  ${!sb?'<div class="note">Demo mode: everything is saved in this browser only. Add your Supabase keys in config.js to go live.</div>':''}
- ${isAdmin()&&sb&&!a.length?'<button class="btn gold" id="imp">Import starter stories</button><br><br>':''}
+ ${window.dbError?`<div class="note">Database problem: ${esc(window.dbError)}. Did you run supabase-setup.sql? Showing the built-in stories for now.</div>`:''}
  <div class="grid">${isAdmin()?'<a class="add" href="#/write/new" aria-label="Add a story">+</a>':''}
  ${a.map(s=>`<a class="card" href="#/story/${s.id}"><div class="th"><img src="${cover(s)}" alt=""></div><h3>${esc(s.title)}</h3><p>${esc(s.author)} · ${s.chapters.length} chapter${s.chapters.length==1?'':'s'}</p></a>`).join('')}</div>`;
- const i=$('#imp');if(i)i.onclick=async()=>{for(const s of SEED)await api.save(s);route()}}
+}
 
 async function story(id){
  const s=(await api.list()).find(x=>x.id==id);if(!s)return app.innerHTML='<p>Story not found. <a href="#/">Back to library</a></p>';

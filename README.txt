@@ -13,4 +13,4 @@ SETUP
   2. Open config.js and paste your Project URL and anon key.
   3. Upload this whole folder to any static host (Netlify, Vercel, GitHub Pages...).
   4. Open the site, create the account OlahImOla FIRST (only that username can add stories).
-  5. On the empty library press "Import starter stories".
+  5. Log in as OlahImOla once: the two starter stories are saved to Supabase automatically.
