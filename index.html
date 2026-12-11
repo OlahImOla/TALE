@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TALE – Story Library</title>
+<link rel="icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+:root{--ink:#16121c;--paper:#fff;--purple:#5e00a6;--gold:#fcd500;--mist:#f2eef7;--line:#ddd5e8}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.5 Archivo,system-ui,sans-serif}
+a{color:inherit}button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header.top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:1rem;padding:.6rem clamp(1rem,4vw,3rem)}
+header.top img{height:38px;display:block}header.top nav{margin-left:auto;display:flex;gap:1rem;align-items:center}
+.btn{background:var(--purple);color:#fff;border:0;padding:.55rem 1.1rem;font-weight:600;cursor:pointer;border-radius:2px;text-decoration:none;display:inline-block}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--ink)}.btn.gold{background:var(--gold);color:var(--ink)}.btn.danger{background:none;color:#b00020;border:1px solid #b00020}
+main{padding:clamp(1rem,4vw,3rem)}
+h1.big{font-size:clamp(2.4rem,8vw,6.5rem);line-height:.95;letter-spacing:-.04em;font-weight:900;margin:.2em 0 .4em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:2rem 1.5rem}
+.card{text-decoration:none;display:block}.card .th{aspect-ratio:16/9;background:var(--mist);overflow:hidden}
+.card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}.card:hover img{transform:scale(1.03)}
+.card h3{margin:.7rem 0 0;font-size:1.35rem;font-weight:800;letter-spacing:-.02em}.card p{margin:0;color:#6b6475;font-size:.9rem}
+.add{aspect-ratio:16/9;border:3px dashed var(--purple);display:grid;place-items:center;font-size:7rem;font-weight:900;color:var(--purple);text-decoration:none;background:var(--mist)}
+.add:hover{background:var(--gold);border-color:var(--ink);color:var(--ink)}
+.hero{aspect-ratio:16/9;width:100%;max-height:70vh;object-fit:cover;display:block;background:var(--mist)}
+.chlist{list-style:none;padding:0;margin:2rem 0;max-width:46rem}.chlist a{display:flex;justify-content:space-between;gap:1rem;padding:1rem 0;border-top:1px solid var(--line);text-decoration:none;font-weight:600}.chlist a:hover{color:var(--purple)}
+.read{font-family:"Times New Roman",Times,serif;font-size:21px;line-height:1.65;max-width:38rem;margin:0 auto}
+.read h1{font-family:Archivo,sans-serif;font-weight:900;letter-spacing:-.03em;font-size:2.2rem;line-height:1.05}
+.read p{margin:0 0 1em}.read img{max-width:100%;height:auto;display:block;margin:1.5em auto}
+.pb{border:0;border-top:2px solid var(--gold);margin:3rem auto;width:40%;height:0;font-size:0}
+.pager{display:flex;justify-content:space-between;max-width:38rem;margin:3rem auto 0;gap:1rem}
+.form{max-width:22rem;display:grid;gap:.8rem}.form input{padding:.7rem;border:1px solid var(--ink);border-radius:2px}.err{color:#b00020;min-height:1.4em}
+.note{background:var(--mist);padding:.8rem 1rem;border-left:4px solid var(--gold);margin-bottom:1.5rem;font-size:.9rem}
+/* editor */
+.ed{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 56px)}
+.side{border-right:1px solid var(--line);padding:1rem;background:var(--mist)}
+.side input{width:100%;padding:.4rem;border:1px solid var(--line);background:#fff}.side ol{list-style:none;padding:0;margin:1rem 0}
+.side li{display:flex;gap:.3rem;margin-bottom:.4rem}.side li button.c{flex:1;text-align:left;background:#fff;border:1px solid var(--line);padding:.4rem;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side li.on button.c{background:var(--purple);color:#fff}.side .x{border:0;background:none;cursor:pointer;color:#b00020}
+.cvbox{aspect-ratio:16/9;background:#fff center/cover;border:1px solid var(--line);display:grid;place-items:center;font-size:.8rem;margin:.4rem 0;cursor:pointer}
+.tools{position:sticky;top:56px;z-index:4;display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;padding:.5rem 1rem;background:#fff;border-bottom:1px solid var(--line)}
+.tools button,.tools select{padding:.35rem .7rem;border:1px solid var(--line);background:#fff;cursor:pointer;border-radius:2px;min-width:2.2rem}.tools button:hover{background:var(--gold)}
+.tools .fn{font-family:"Times New Roman",serif;padding:.35rem .7rem;border:1px solid var(--line);background:var(--mist)}
+#st{margin-left:auto;font-size:.85rem;color:#6b6475}
+.title-in{font:900 clamp(1.6rem,4vw,2.6rem)/1.1 Archivo;border:0;width:100%;padding:1rem 1.5rem 0;letter-spacing:-.03em;outline:none}
+#page{font-family:"Times New Roman",Times,serif;font-size:18px;line-height:1.6;max-width:44rem;margin:1.5rem auto 6rem;padding:2rem;min-height:60vh;outline:none;background:#fff}
+#page h2{font-size:30px;margin:.6em 0 .3em;line-height:1.2}#page img{max-width:100%;height:auto}
+#page .pb{height:auto;font-size:12px;text-align:center;color:#8a8294;border-top:1px dashed #8a8294;width:100%;margin:2rem 0;padding-top:.2rem}#page .pb::after{content:"Page break";font-family:Archivo}
+.read .pb::after{content:""}
+@media(max-width:760px){.ed{grid-template-columns:1fr}.side{border-right:0;border-bottom:1px solid var(--line)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header class="top"><a href="#/"><img src="assets/logo.png" alt="TALE"></a><nav id="nav"></nav></header>
+<main id="app"></main>
+<script src="config.js"></script>
+<script src="stories.js"></script>
+<script>
+const ADMIN='olahimola',DOMAIN='@tale-library.app';
+const CFG=window.TALE_CONFIG||{url:'',key:''},SEED=window.TALE_STORIES||[],CROWN='assets/default-cover.jpg';
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const sb=CFG.url&&window.supabase?window.supabase.createClient(CFG.url,CFG.key):null;
+let user=null;
+const L=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
+const api={
+ async list(){if(sb){const{data}=await sb.from('stories').select('*').order('created_at');return data||[]}
+  let a=L('tale.stories');if(!a){a=SEED;localStorage.setItem('tale.stories',JSON.stringify(a))}return a},
+ async save(s){s.updated_at=new Date().toISOString();
+  if(sb){const{error}=await sb.from('stories').upsert(s);if(error)throw error;return}
+  const a=await this.list(),i=a.findIndex(x=>x.id==s.id);i<0?a.push(s):a[i]=s;localStorage.setItem('tale.stories',JSON.stringify(a))},
+ async del(id){if(sb){await sb.from('stories').delete().eq('id',id);return}
+  localStorage.setItem('tale.stories',JSON.stringify((await this.list()).filter(x=>x.id!=id)))}};
+const isAdmin=()=>user&&user.name.toLowerCase()===ADMIN;
+async function auth(mode,u,p){
+ if(!/^[A-Za-z0-9_]{3,20}$/.test(u))throw Error('Username: 3–20 letters, numbers or underscores.');
+ if(p.length<6)throw Error('Password needs at least 6 characters.');
+ if(sb){const e=u.toLowerCase()+DOMAIN;
+  const r=mode=='up'?await sb.auth.signUp({email:e,password:p,options:{data:{username:u}}}):await sb.auth.signInWithPassword({email:e,password:p});
+  if(r.error)throw r.error;user={name:r.data.user.user_metadata.username||u}}
+ else{const us=L('tale.users')||{},k=u.toLowerCase();
+  if(mode=='up'){if(us[k])throw Error('That username is taken.');us[k]={n:u,p:btoa(p)};localStorage.setItem('tale.users',JSON.stringify(us))}
+  else if(!us[k]||us[k].p!==btoa(p))throw Error('Wrong username or password.');
+  user={name:us[k].n};localStorage.setItem('tale.me',JSON.stringify(user))}}
+async function logout(){if(sb)await sb.auth.signOut();localStorage.removeItem('tale.me');user=null;location.hash='#/'}
+function nav(){$('#nav').innerHTML=(isAdmin()?'<a href="#/write/new">New story</a>':'')+(user?`<span>${esc(user.name)}</span><button class="btn ghost" onclick="logout()">Log out</button>`:'<a class="btn" href="#/login">Log in</a>')}
+const words=h=>(h.replace(/<[^>]+>/g,' ').match(/\S+/g)||[]).length;
+const cover=s=>s.cover||CROWN;
+
+async function home(){
+ const a=await api.list();
+ app.innerHTML=`<h1 class="big">Stories worth<br>staying up for.</h1>
+ ${!sb?'<div class="note">Demo mode: everything is saved in this browser only. Add your Supabase keys in config.js to go live.</div>':''}
+ ${isAdmin()&&sb&&!a.length?'<button class="btn gold" id="imp">Import starter stories</button><br><br>':''}
+ <div class="grid">${isAdmin()?'<a class="add" href="#/write/new" aria-label="Add a story">+</a>':''}
+ ${a.map(s=>`<a class="card" href="#/story/${s.id}"><div class="th"><img src="${cover(s)}" alt=""></div><h3>${esc(s.title)}</h3><p>${esc(s.author)} · ${s.chapters.length} chapter${s.chapters.length==1?'':'s'}</p></a>`).join('')}</div>`;
+ const i=$('#imp');if(i)i.onclick=async()=>{for(const s of SEED)await api.save(s);route()}}
+
+async function story(id){
+ const s=(await api.list()).find(x=>x.id==id);if(!s)return app.innerHTML='<p>Story not found. <a href="#/">Back to library</a></p>';
+ app.innerHTML=`<img class="hero" src="${cover(s)}" alt="Cover of ${esc(s.title)}">
+ <h1 class="big">${esc(s.title)}</h1><p>by ${esc(s.author)}</p>
+ <p><a class="btn" href="#/read/${s.id}/0">Start reading</a> ${isAdmin()?`<a class="btn ghost" href="#/write/${s.id}">Edit</a> <button class="btn danger" id="del">Delete</button>`:''}</p>
+ <ul class="chlist">${s.chapters.map((c,i)=>`<li><a href="#/read/${s.id}/${i}"><span>${esc(c.title)}</span><span>${Math.max(1,Math.round(words(c.html)/230))} min</span></a></li>`).join('')}</ul>`;
+ const d=$('#del');if(d)d.onclick=async()=>{if(confirm('Delete "'+s.title+'" for good?')){await api.del(s.id);location.hash='#/'}}}
+
+async function reader(id,n){
+ const s=(await api.list()).find(x=>x.id==id);n=+n;const c=s&&s.chapters[n];if(!c)return location.hash='#/story/'+id;
+ app.innerHTML=`<article class="read"><p><a href="#/story/${s.id}">${esc(s.title)}</a></p><h1>${esc(c.title)}</h1>${c.html}</article>
+ <div class="pager">${n>0?`<a class="btn ghost" href="#/read/${s.id}/${n-1}">Previous</a>`:'<span></span>'}${n<s.chapters.length-1?`<a class="btn" href="#/read/${s.id}/${n+1}">Next chapter</a>`:`<a class="btn gold" href="#/story/${s.id}">Back to story</a>`}</div>`;
+ scrollTo(0,0)}
+
+function login(){
+ let mode='in';const draw=()=>{app.innerHTML=`<h1 class="big">${mode=='in'?'Log in':'Create account'}</h1>
+ <div class="form"><input id="u" placeholder="Username" autocomplete="username"><input id="p" type="password" placeholder="Password" autocomplete="${mode=='in'?'current-password':'new-password'}">
+ <div class="err" id="e" role="alert"></div><button class="btn" id="go">${mode=='in'?'Log in':'Create account'}</button>
+ <button class="btn ghost" id="sw">${mode=='in'?'I need an account':'I already have an account'}</button></div>`;
+ $('#sw').onclick=()=>{mode=mode=='in'?'up':'in';draw()};
+ $('#go').onclick=async()=>{try{await auth(mode,$('#u').value.trim(),$('#p').value);nav();location.hash='#/'}catch(e){$('#e').textContent=e.message}}};draw()}
+
+/* ===== Editor ===== */
+let S,cur=0,timer,page;
+const ex=(c,v)=>{page.focus();document.execCommand(c,false,v)};
+function flush(){if(!S||!page)return;S.chapters[cur].html=page.innerHTML;S.title=$('#ti').value.trim()||'Untitled story'}
+function queue(){$('#st').textContent='Saving…';clearTimeout(timer);timer=setTimeout(commit,700)}
+async function commit(){clearTimeout(timer);flush();try{await api.save(S);$('#st').textContent='Saved'}catch(e){$('#st').textContent='Not saved: '+e.message}}
+function resize(file,w,h,crop){return new Promise(r=>{const im=new Image();im.onload=()=>{let W=w,H=h;
+ if(!crop){const k=Math.min(1,w/im.width);W=im.width*k;H=im.height*k}
+ const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ if(crop){const k=Math.max(W/im.width,H/im.height),dw=im.width*k,dh=im.height*k;x.drawImage(im,(W-dw)/2,(H-dh)/2,dw,dh)}else x.drawImage(im,0,0,W,H);
+ r(c.toDataURL('image/jpeg',.85))};im.src=URL.createObjectURL(file)})}
+const pick=cb=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>i.files[0]&&cb(i.files[0]);i.click()};
+
+async function editor(id){
+ if(!isAdmin())return location.hash='#/login';
+ if(id=='new'){S={id:uid(),title:'Untitled story',author:user.name,cover:'',chapters:[{id:uid(),title:'Chapter 1',html:'<p><br></p>'}]};await api.save(S);return location.hash='#/write/'+S.id}
+ S=(await api.list()).find(x=>x.id==id);if(!S)return location.hash='#/';cur=Math.min(cur,S.chapters.length-1);
+ const sizes=[12,14,16,18,20,24,28,32,40,48];
+ app.style.padding=0;
+ app.innerHTML=`<div class="ed"><aside class="side"><a href="#/story/${S.id}">← Back to story</a>
+ <p><b>Cover</b> (1920 × 1080)</p><div class="cvbox" id="cv" style="background-image:url('${S.cover}')" role="button" tabindex="0">${S.cover?'':'Click to add cover'}</div>
+ <p><b>Chapters</b></p><ol id="chs"></ol><button class="btn" id="addch">Add chapter</button></aside>
+ <section><div class="tools" role="toolbar"><span class="fn">Times New Roman</span>
+ <select id="sz" aria-label="Font size">${sizes.map(z=>`<option ${z==18?'selected':''}>${z}</option>`).join('')}</select>
+ <button data-c="b"><b>B</b></button><button data-c="i"><i>I</i></button><button data-c="bi"><b><i>BI</i></b></button>
+ <button data-c="h">Heading</button><button data-c="p">Normal text</button><button data-c="pb">Page break</button><button data-c="img">Add image</button><span id="st">Saved</span></div>
+ <input class="title-in" id="ti" value="${esc(S.title)}" aria-label="Story title">
+ <div id="page" contenteditable="true" spellcheck="true"></div></section></div>`;
+ page=$('#page');page.innerHTML=S.chapters[cur].html;
+ page.oninput=queue;$('#ti').oninput=queue;
+ const list=()=>{$('#chs').innerHTML=S.chapters.map((c,i)=>`<li class="${i==cur?'on':''}"><button class="c" data-i="${i}">${esc(c.title)}</button><button class="x" data-d="${i}" aria-label="Delete chapter">✕</button></li>`).join('')+`<li><input id="rn" value="${esc(S.chapters[cur].title)}" aria-label="Chapter name"></li>`;
+  $('#rn').oninput=e=>{S.chapters[cur].title=e.target.value;$('#chs .on .c').textContent=e.target.value;queue()}};list();
+ $('#chs').onclick=async e=>{const i=e.target.dataset.i,d=e.target.dataset.d;
+  if(i!=null){flush();cur=+i;page.innerHTML=S.chapters[cur].html;list();commit()}
+  if(d!=null&&S.chapters.length>1&&confirm('Delete this chapter?')){S.chapters.splice(+d,1);cur=Math.max(0,Math.min(cur,S.chapters.length-1));page.innerHTML=S.chapters[cur].html;list();commit()}};
+ $('#addch').onclick=()=>{flush();S.chapters.push({id:uid(),title:'Chapter '+(S.chapters.length+1),html:'<p><br></p>'});cur=S.chapters.length-1;page.innerHTML=S.chapters[cur].html;list();commit()};
+ $('#cv').onclick=()=>pick(async f=>{S.cover=await resize(f,1920,1080,true);$('#cv').style.backgroundImage=`url('${S.cover}')`;$('#cv').textContent='';commit()});
+ $('#sz').onchange=e=>{ex('fontSize','7');page.querySelectorAll('font[size="7"]').forEach(f=>{const s=document.createElement('span');s.style.fontSize=e.target.value+'px';s.innerHTML=f.innerHTML;f.replaceWith(s)});queue()};
+ document.querySelector('.tools').onmousedown=e=>{if(e.target.tagName=='BUTTON')e.preventDefault()};
+ document.querySelector('.tools').onclick=e=>{const c=e.target.closest('button')?.dataset.c;if(!c)return;
+  if(c=='b')ex('bold');if(c=='i')ex('italic');
+  if(c=='bi'){const b=document.queryCommandState('bold'),i=document.queryCommandState('italic');if(b&&i){ex('bold');ex('italic')}else{if(!b)ex('bold');if(!i)ex('italic')}}
+  if(c=='h')ex('formatBlock','h2');if(c=='p')ex('formatBlock','p');
+  if(c=='pb')ex('insertHTML','<div class="pb" contenteditable="false"></div><p><br></p>');
+  if(c=='img'){const r=getSelection().rangeCount?getSelection().getRangeAt(0):null;pick(async f=>{const u=await resize(f,1100,0,false);page.focus();if(r){getSelection().removeAllRanges();getSelection().addRange(r)}ex('insertImage',u);queue()})}
+  queue()};
+}
+addEventListener('beforeunload',()=>{if(S&&page&&document.body.contains(page))flush(),api.save(S)});
+
+async function route(){
+ if(S&&page&&timer)await commit();
+ app.style.padding='';S=null;page=null;nav();
+ const[,r,a,b]=location.hash.split('/');
+ if(r=='story')story(a);else if(r=='read')reader(a,b);else if(r=='login')login();else if(r=='write')editor(a);else home()}
+addEventListener('hashchange',route);
+(async()=>{if(sb){const{data}=await sb.auth.getSession();const u=data.session?.user;if(u)user={name:u.user_metadata.username||u.email.split('@')[0]}}else user=L('tale.me');route()})();
+</script></body></html>
