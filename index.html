@@ -7,14 +7,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
-:root{--ink:#16121c;--paper:#fff;--purple:#5e00a6;--gold:#fcd500;--mist:#f2eef7;--line:#ddd5e8}
+:root{--ink:#16121c;--onacc:#fff;--paper:#fff;--purple:#5e00a6;--gold:#fcd500;--mist:#f2eef7;--line:#ddd5e8}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.5 Archivo,system-ui,sans-serif}
 a{color:inherit}button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-header.top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:1rem;padding:.6rem clamp(1rem,4vw,3rem)}
+header.top{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:1rem;padding:.6rem clamp(1rem,4vw,3rem)}
 header.top img{height:38px;display:block}header.top nav{margin-left:auto;display:flex;gap:1rem;align-items:center}
-.btn{background:var(--purple);color:#fff;border:0;padding:.55rem 1.1rem;font-weight:600;cursor:pointer;border-radius:2px;text-decoration:none;display:inline-block}
+.btn{background:var(--purple);color:var(--onacc);border:0;padding:.55rem 1.1rem;font-weight:600;cursor:pointer;border-radius:2px;text-decoration:none;display:inline-block}
 .btn.ghost{background:none;color:var(--ink);border:1px solid var(--ink)}.btn.gold{background:var(--gold);color:var(--ink)}.btn.danger{background:none;color:#b00020;border:1px solid #b00020}
 main{padding:clamp(1rem,4vw,3rem)}
 h1.big{font-size:clamp(2.4rem,8vw,6.5rem);line-height:.95;letter-spacing:-.04em;font-weight:900;margin:.2em 0 .4em}
@@ -22,6 +22,15 @@ h1.big{font-size:clamp(2.4rem,8vw,6.5rem);line-height:.95;letter-spacing:-.04em;
 .card{text-decoration:none;display:block}.card .th{aspect-ratio:16/9;background:var(--mist);overflow:hidden}
 .card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}.card:hover img{transform:scale(1.03)}
 .card h3{margin:.7rem 0 0;font-size:1.35rem;font-weight:800;letter-spacing:-.02em}.card p{margin:0;color:#6b6475;font-size:.9rem}
+.tags{display:flex;flex-wrap:wrap;gap:.4rem;margin:.5rem 0}
+.tag{font-size:.8rem;padding:.15rem .65rem;border:1px solid var(--purple);color:var(--purple);border-radius:99px;text-decoration:none;background:var(--paper);cursor:pointer}
+a.tag:hover,.tag.on{background:var(--purple);color:var(--onacc)}
+.tags.bar{margin:0 0 1.5rem}
+body.games{--ink:#ffd60a;--paper:#0a1747;--purple:#ffd60a;--gold:#ffd60a;--mist:#12246b;--line:#2b3f94;--onacc:#0a1747}
+.games .btn.gold{background:var(--ink);color:var(--paper)}.games .btn.danger{color:#ff9b9b;border-color:#ff9b9b}.games .err{color:#ff9b9b}
+.games .add:hover{background:var(--ink);color:var(--paper)}
+.ghero{position:relative}.ghero .gt{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;background:linear-gradient(transparent 40%,rgba(10,23,71,.75))}.gt img{max-width:60%;max-height:60%;object-fit:contain}
+#play iframe{width:100%;aspect-ratio:16/9;border:2px solid var(--ink);background:#000;margin-top:1.5rem}
 .add{aspect-ratio:16/9;border:3px dashed var(--purple);display:grid;place-items:center;font-size:7rem;font-weight:900;color:var(--purple);text-decoration:none;background:var(--mist)}
 .add:hover{background:var(--gold);border-color:var(--ink);color:var(--ink)}
 .hero{aspect-ratio:16/9;width:100%;max-height:70vh;object-fit:cover;display:block;background:var(--mist)}
@@ -31,7 +40,7 @@ h1.big{font-size:clamp(2.4rem,8vw,6.5rem);line-height:.95;letter-spacing:-.04em;
 .read p{margin:0 0 1em}.read img{max-width:100%;height:auto;display:block;margin:1.5em auto}
 .pb{border:0;border-top:2px solid var(--gold);margin:3rem auto;width:40%;height:0;font-size:0}
 .pager{display:flex;justify-content:space-between;max-width:38rem;margin:3rem auto 0;gap:1rem}
-.form{max-width:22rem;display:grid;gap:.8rem}.form input{padding:.7rem;border:1px solid var(--ink);border-radius:2px}.err{color:#b00020;min-height:1.4em}
+.form{max-width:22rem;display:grid;gap:.8rem}.form.wide{max-width:40rem}.form input,.form textarea{padding:.7rem;border:1px solid var(--ink);border-radius:2px;background:var(--paper);color:var(--ink)}.err{color:#b00020;min-height:1.4em}
 .note{background:var(--mist);padding:.8rem 1rem;border-left:4px solid var(--gold);margin-bottom:1.5rem;font-size:.9rem}
 /* editor */
 .ed{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 56px)}
@@ -39,7 +48,7 @@ h1.big{font-size:clamp(2.4rem,8vw,6.5rem);line-height:.95;letter-spacing:-.04em;
 .side input{width:100%;padding:.4rem;border:1px solid var(--line);background:#fff}.side ol{list-style:none;padding:0;margin:1rem 0}
 .side li{display:flex;gap:.3rem;margin-bottom:.4rem}.side li button.c{flex:1;text-align:left;background:#fff;border:1px solid var(--line);padding:.4rem;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .side li.on button.c{background:var(--purple);color:#fff}.side .x{border:0;background:none;cursor:pointer;color:#b00020}
-.cvbox{aspect-ratio:16/9;background:#fff center/cover;border:1px solid var(--line);display:grid;place-items:center;font-size:.8rem;margin:.4rem 0;cursor:pointer}
+.cvbox{aspect-ratio:16/9;background:var(--mist) center/cover;border:1px solid var(--line);display:grid;place-items:center;font-size:.8rem;margin:.4rem 0;cursor:pointer}
 .tools{position:sticky;top:56px;z-index:4;display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;padding:.5rem 1rem;background:#fff;border-bottom:1px solid var(--line)}
 .tools button,.tools select{padding:.35rem .7rem;border:1px solid var(--line);background:#fff;cursor:pointer;border-radius:2px;min-width:2.2rem}.tools button:hover{background:var(--gold)}
 .tools .fn{font-family:"Times New Roman",serif;padding:.35rem .7rem;border:1px solid var(--line);background:var(--mist)}
@@ -52,7 +61,7 @@ h1.big{font-size:clamp(2.4rem,8vw,6.5rem);line-height:.95;letter-spacing:-.04em;
 @media(max-width:760px){.ed{grid-template-columns:1fr}.side{border-right:0;border-bottom:1px solid var(--line)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header class="top"><a href="#/"><img src="assets/logo.png" alt="TALE"></a><nav id="nav"></nav></header>
+<header class="top"><a href="#/"><img id="logo" src="assets/logo.png" alt="TALE"></a><nav id="nav"></nav></header>
 <main id="app"></main>
 <script src="config.js"></script>
 <script src="stories.js"></script>
@@ -88,23 +97,27 @@ async function auth(mode,u,p){
   else if(!us[k]||us[k].p!==btoa(p))throw Error('Wrong username or password.');
   user={name:us[k].n};localStorage.setItem('tale.me',JSON.stringify(user))}}
 async function logout(){if(sb)await sb.auth.signOut();localStorage.removeItem('tale.me');user=null;location.hash='#/'}
-function nav(){$('#nav').innerHTML=(isAdmin()?'<a href="#/write/new">New story</a>':'')+(user?`<span>${esc(user.name)}</span><button class="btn ghost" onclick="logout()">Log out</button>`:'<a class="btn" href="#/login">Log in</a>')}
+const G=()=>/^#\/(games|game|gtag|gameedit)(\/|$)/.test(location.hash);
+function nav(){$('#nav').innerHTML='<a href="#/">Stories</a><a href="#/games">Games</a>'+(isAdmin()?(G()?'<a href="#/gameedit/new">New game</a>':'<a href="#/write/new">New story</a>'):'')+(user?`<span>${esc(user.name)}</span><button class="btn ghost" onclick="logout()">Log out</button>`:'<a class="btn" href="#/login">Log in</a>')}
 const words=h=>(h.replace(/<[^>]+>/g,' ').match(/\S+/g)||[]).length;
+const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
 const cover=s=>s.cover||CROWN;
 
-async function home(){
- const a=await api.list();
+async function home(tag){
+ const all=await api.list(),a=tag?all.filter(s=>(s.tags||[]).includes(tag.toLowerCase())):all;
+ const tags=[...new Set(all.flatMap(s=>s.tags||[]))].sort();
  app.innerHTML=`<h1 class="big">Stories worth<br>staying up for.</h1>
  ${!sb?'<div class="note">Demo mode: everything is saved in this browser only. Add your Supabase keys in config.js to go live.</div>':''}
  ${window.dbError?`<div class="note">Database problem: ${esc(window.dbError)}. Did you run supabase-setup.sql? Showing the built-in stories for now.</div>`:''}
+${tags.length?`<nav class="tags bar" aria-label="Filter by tag"><a class="tag ${tag?'':'on'}" href="#/">All</a>${tags.map(t=>`<a class="tag ${tag&&tag.toLowerCase()==t?'on':''}" href="#/tag/${encodeURIComponent(t)}">${esc(cap(t))}</a>`).join('')}</nav>`:''}
  <div class="grid">${isAdmin()?'<a class="add" href="#/write/new" aria-label="Add a story">+</a>':''}
- ${a.map(s=>`<a class="card" href="#/story/${s.id}"><div class="th"><img src="${cover(s)}" alt=""></div><h3>${esc(s.title)}</h3><p>${esc(s.author)} · ${s.chapters.length} chapter${s.chapters.length==1?'':'s'}</p></a>`).join('')}</div>`;
+ ${a.map(s=>`<a class="card" href="#/story/${s.id}"><div class="th"><img src="${cover(s)}" alt=""></div><h3>${esc(s.title)}</h3><p>${esc(s.author)} · ${s.chapters.length} chapter${s.chapters.length==1?'':'s'}</p><div class="tags">${(s.tags||[]).map(t=>`<span class="tag">${esc(cap(t))}</span>`).join('')}</div></a>`).join('')}</div>`;
 }
 
 async function story(id){
  const s=(await api.list()).find(x=>x.id==id);if(!s)return app.innerHTML='<p>Story not found. <a href="#/">Back to library</a></p>';
  app.innerHTML=`<img class="hero" src="${cover(s)}" alt="Cover of ${esc(s.title)}">
- <h1 class="big">${esc(s.title)}</h1><p>by ${esc(s.author)}</p>
+ <h1 class="big">${esc(s.title)}</h1><p>by ${esc(s.author)}</p><div class="tags">${(s.tags||[]).map(t=>`<a class="tag" href="#/tag/${encodeURIComponent(t)}">${esc(cap(t))}</a>`).join('')}</div>
  <p><a class="btn" href="#/read/${s.id}/0">Start reading</a> ${isAdmin()?`<a class="btn ghost" href="#/write/${s.id}">Edit</a> <button class="btn danger" id="del">Delete</button>`:''}</p>
  <ul class="chlist">${s.chapters.map((c,i)=>`<li><a href="#/read/${s.id}/${i}"><span>${esc(c.title)}</span><span>${Math.max(1,Math.round(words(c.html)/230))} min</span></a></li>`).join('')}</ul>`;
  const d=$('#del');if(d)d.onclick=async()=>{if(confirm('Delete "'+s.title+'" for good?')){await api.del(s.id);location.hash='#/'}}}
@@ -129,21 +142,22 @@ const ex=(c,v)=>{page.focus();document.execCommand(c,false,v)};
 function flush(){if(!S||!page)return;S.chapters[cur].html=page.innerHTML;S.title=$('#ti').value.trim()||'Untitled story'}
 function queue(){$('#st').textContent='Saving…';clearTimeout(timer);timer=setTimeout(commit,700)}
 async function commit(){clearTimeout(timer);flush();try{await api.save(S);$('#st').textContent='Saved'}catch(e){$('#st').textContent='Not saved: '+e.message}}
-function resize(file,w,h,crop){return new Promise(r=>{const im=new Image();im.onload=()=>{let W=w,H=h;
+function resize(file,w,h,crop,png){return new Promise(r=>{const im=new Image();im.onload=()=>{let W=w,H=h;
  if(!crop){const k=Math.min(1,w/im.width);W=im.width*k;H=im.height*k}
  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
  if(crop){const k=Math.max(W/im.width,H/im.height),dw=im.width*k,dh=im.height*k;x.drawImage(im,(W-dw)/2,(H-dh)/2,dw,dh)}else x.drawImage(im,0,0,W,H);
- r(c.toDataURL('image/jpeg',.85))};im.src=URL.createObjectURL(file)})}
+ r(c.toDataURL(png?'image/png':'image/jpeg',.85))};im.src=URL.createObjectURL(file)})}
 const pick=cb=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>i.files[0]&&cb(i.files[0]);i.click()};
 
 async function editor(id){
  if(!isAdmin())return location.hash='#/login';
- if(id=='new'){S={id:uid(),title:'Untitled story',author:user.name,cover:'',chapters:[{id:uid(),title:'Chapter 1',html:'<p><br></p>'}]};await api.save(S);return location.hash='#/write/'+S.id}
+ if(id=='new'){S={id:uid(),title:'Untitled story',author:user.name,cover:'',tags:[],chapters:[{id:uid(),title:'Chapter 1',html:'<p><br></p>'}]};await api.save(S);return location.hash='#/write/'+S.id}
  S=(await api.list()).find(x=>x.id==id);if(!S)return location.hash='#/';cur=Math.min(cur,S.chapters.length-1);
  const sizes=[12,14,16,18,20,24,28,32,40,48];
  app.style.padding=0;
  app.innerHTML=`<div class="ed"><aside class="side"><a href="#/story/${S.id}">← Back to story</a>
  <p><b>Cover</b> (1920 × 1080)</p><div class="cvbox" id="cv" style="background-image:url('${S.cover}')" role="button" tabindex="0">${S.cover?'':'Click to add cover'}</div>
+ <p><b>Tags</b></p><div class="tags" id="tg"></div><input id="tin" placeholder="Add a tag, press Enter" aria-label="Add a tag">
  <p><b>Chapters</b></p><ol id="chs"></ol><button class="btn" id="addch">Add chapter</button></aside>
  <section><div class="tools" role="toolbar"><span class="fn">Times New Roman</span>
  <select id="sz" aria-label="Font size">${sizes.map(z=>`<option ${z==18?'selected':''}>${z}</option>`).join('')}</select>
@@ -155,6 +169,9 @@ async function editor(id){
  page.oninput=queue;$('#ti').oninput=queue;
  const list=()=>{$('#chs').innerHTML=S.chapters.map((c,i)=>`<li class="${i==cur?'on':''}"><button class="c" data-i="${i}">${esc(c.title)}</button><button class="x" data-d="${i}" aria-label="Delete chapter">✕</button></li>`).join('')+`<li><input id="rn" value="${esc(S.chapters[cur].title)}" aria-label="Chapter name"></li>`;
   $('#rn').oninput=e=>{S.chapters[cur].title=e.target.value;$('#chs .on .c').textContent=e.target.value;queue()}};list();
+ S.tags=S.tags||[];const tg=()=>{$('#tg').innerHTML=S.tags.map((t,i)=>`<button class="tag" data-t="${i}" title="Remove tag">${esc(cap(t))} ✕</button>`).join('')};tg();
+ $('#tg').onclick=e=>{const i=e.target.dataset.t;if(i!=null){S.tags.splice(+i,1);tg();queue()}};
+ $('#tin').onkeydown=e=>{if(e.key=='Enter'||e.key==','){e.preventDefault();const v=e.target.value.trim().toLowerCase().slice(0,30);if(v&&!S.tags.includes(v)){S.tags.push(v);tg();queue()}e.target.value=''}};
  $('#chs').onclick=async e=>{const i=e.target.dataset.i,d=e.target.dataset.d;
   if(i!=null){flush();cur=+i;page.innerHTML=S.chapters[cur].html;list();commit()}
   if(d!=null&&S.chapters.length>1&&confirm('Delete this chapter?')){S.chapters.splice(+d,1);cur=Math.max(0,Math.min(cur,S.chapters.length-1));page.innerHTML=S.chapters[cur].html;list();commit()}};
@@ -172,11 +189,66 @@ async function editor(id){
 }
 addEventListener('beforeunload',()=>{if(S&&page&&document.body.contains(page))flush(),api.save(S)});
 
+/* ===== Games ===== */
+const gapi={
+ async list(){if(sb){const{data,error}=await sb.from('games').select('id,title,author,description,cover,logo,tags,link,created_at').order('created_at');if(error){window.dbError=error.message;return[]}return data}
+  return(L('tale.games')||[]).map(({html,...g})=>g)},
+ async html(id){if(sb){const{data}=await sb.from('games').select('html').eq('id',id).single();return data?.html||''}return((L('tale.games')||[]).find(x=>x.id==id)||{}).html||''},
+ async save(g){g.updated_at=new Date().toISOString();
+  if(sb){const{error}=await sb.from('games').upsert(g);if(error)throw error;return}
+  const a=L('tale.games')||[],i=a.findIndex(x=>x.id==g.id);i<0?a.push(g):a[i]={...a[i],...g};localStorage.setItem('tale.games',JSON.stringify(a))},
+ async del(id){if(sb){await sb.from('games').delete().eq('id',id);return}localStorage.setItem('tale.games',JSON.stringify((L('tale.games')||[]).filter(x=>x.id!=id)))}};
+const chips=(a,h)=>(a||[]).map(t=>h?`<a class="tag" href="#/gtag/${encodeURIComponent(t)}">${esc(cap(t))}</a>`:`<span class="tag">${esc(cap(t))}</span>`).join('');
+async function games(tag){
+ const all=await gapi.list(),a=tag?all.filter(g=>(g.tags||[]).includes(tag.toLowerCase())):all,tags=[...new Set(all.flatMap(g=>g.tags||[]))].sort();
+ app.innerHTML=`<h1 class="big">Play the<br>story.</h1>
+ ${window.dbError?`<div class="note">Database problem: ${esc(window.dbError)}. Did you run the games part of supabase-setup.sql?</div>`:''}
+ ${tags.length?`<nav class="tags bar" aria-label="Filter by tag"><a class="tag ${tag?'':'on'}" href="#/games">All</a>${tags.map(t=>`<a class="tag ${tag&&tag.toLowerCase()==t?'on':''}" href="#/gtag/${encodeURIComponent(t)}">${esc(cap(t))}</a>`).join('')}</nav>`:''}
+ <div class="grid">${isAdmin()?'<a class="add" href="#/gameedit/new" aria-label="Add a game">+</a>':''}
+ ${a.map(g=>`<a class="card" href="#/game/${g.id}"><div class="th"><img src="${g.cover||CROWN}" alt=""></div><h3>${esc(g.title)}</h3><p>${esc(g.author||'')}</p><div class="tags">${chips(g.tags)}</div></a>`).join('')}</div>
+ ${!a.length&&!isAdmin()?'<p>No games here yet. Check back soon.</p>':''}`}
+async function game(id){
+ const g=(await gapi.list()).find(x=>x.id==id);if(!g)return app.innerHTML='<p>Game not found. <a href="#/games">Back to games</a></p>';
+ app.innerHTML=`<div class="ghero"><img class="hero" src="${g.cover||CROWN}" alt="Cover of ${esc(g.title)}">${g.logo?`<div class="gt"><img src="${g.logo}" alt=""></div>`:''}</div>
+ <h1 class="big">${esc(g.title)}</h1><div class="tags">${chips(g.tags,1)}</div><p style="max-width:40rem;white-space:pre-line">${esc(g.description)}</p>
+ <p><button class="btn gold" id="pl">Play</button> ${isAdmin()?`<a class="btn ghost" href="#/gameedit/${g.id}">Edit</a> <button class="btn danger" id="del">Delete</button>`:''}</p><div id="play"></div>`;
+ $('#pl').onclick=async()=>{if(g.link)return window.open(g.link,'_blank','noopener');
+  const h=await gapi.html(id);if(!h)return $('#play').innerHTML='<p>This game has no file or link yet.</p>';
+  $('#play').innerHTML='<iframe id="fr" title="'+esc(g.title)+'" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-pointer-lock" allowfullscreen></iframe><p><button class="btn ghost" id="fs">Fullscreen</button></p>';
+  $('#fr').srcdoc=h;$('#fs').onclick=()=>$('#fr').requestFullscreen();$('#fr').scrollIntoView()};
+ const d=$('#del');if(d)d.onclick=async()=>{if(confirm('Delete "'+g.title+'" for good?')){await gapi.del(g.id);location.hash='#/games'}}}
+async function gameEdit(id){
+ if(!isAdmin())return location.hash='#/login';
+ const g=id=='new'?{id:uid(),title:'',author:user.name,description:'',cover:'',logo:'',tags:[],link:''}:(await gapi.list()).find(x=>x.id==id);
+ if(!g)return location.hash='#/games';g.tags=g.tags||[];let file=null;
+ const bg=(u,c)=>u?`background-image:url('${u}');${c?'background-size:contain;background-repeat:no-repeat;background-position:center':''}`:'';
+ app.innerHTML=`<h1 class="big">${id=='new'?'Add a game':'Edit game'}</h1><div class="form wide">
+ <input id="gt" placeholder="Game title" value="${esc(g.title)}" aria-label="Game title">
+ <textarea id="gd" rows="4" placeholder="Description" aria-label="Description">${esc(g.description)}</textarea>
+ <div><b>Cover</b> (1920 × 1080)<div class="cvbox" id="gc" style="${bg(g.cover)}" role="button" tabindex="0">${g.cover?'':'Click to add cover'}</div></div>
+ <div><b>Title logo</b> (optional, transparent PNG shown over the cover)<div class="cvbox" id="gl" style="${bg(g.logo,1)}" role="button" tabindex="0">${g.logo?'':'Click to add logo'}</div></div>
+ <div><b>Tags</b><div class="tags" id="tg"></div><input id="tin" placeholder="Add a tag, press Enter" aria-label="Add a tag"></div>
+ <div><b>Game file</b> (a single .html file)<br><input type="file" id="gf" accept=".html,.htm"></div>
+ <input id="gk" placeholder="...or a link to play it (itch.io, or games/mygame/index.html)" value="${esc(g.link)}" aria-label="Game link">
+ <div class="err" id="e" role="alert"></div><button class="btn" id="sv">Save game</button><a href="#/games">Cancel</a></div>`;
+ const arr=g.tags,d=$('#tg'),draw=()=>{d.innerHTML=arr.map((t,i)=>`<button class="tag" data-t="${i}" title="Remove tag">${esc(cap(t))} ✕</button>`).join('')};draw();
+ d.onclick=e=>{const i=e.target.dataset.t;if(i!=null){arr.splice(+i,1);draw()}};
+ const add=()=>{const v=$('#tin').value.trim().toLowerCase().slice(0,30);if(v&&!arr.includes(v))arr.push(v);$('#tin').value='';draw()};
+ $('#tin').onkeydown=e=>{if(e.key=='Enter'||e.key==','){e.preventDefault();add()}};
+ $('#gc').onclick=()=>pick(async f=>{g.cover=await resize(f,1920,1080,true);$('#gc').style.backgroundImage=`url('${g.cover}')`;$('#gc').textContent=''});
+ $('#gl').onclick=()=>pick(async f=>{g.logo=await resize(f,900,0,false,true);$('#gl').style.cssText=bg(g.logo,1);$('#gl').textContent=''});
+ $('#gf').onchange=e=>file=e.target.files[0];
+ $('#sv').onclick=async()=>{add();g.title=$('#gt').value.trim();g.description=$('#gd').value;g.link=$('#gk').value.trim();$('#e').textContent='';
+  try{if(!g.title)throw Error('Give the game a title.');
+   if(file){if(file.size>6e6)throw Error('That file is over 6 MB. Host it in your repo and paste its link instead.');g.html=await file.text();g.link=''}
+   else if(id=='new'&&!g.link)throw Error('Add a game file or a link.');
+   await gapi.save(g);location.hash='#/game/'+g.id}catch(e){$('#e').textContent=e.message}}}
+
 async function route(){
  if(S&&page&&timer)await commit();
- app.style.padding='';S=null;page=null;nav();
+ app.style.padding='';S=null;page=null;document.body.classList.toggle('games',G());$('#logo').src=G()?'assets/logo-games.png':'assets/logo.png';nav();
  const[,r,a,b]=location.hash.split('/');
- if(r=='story')story(a);else if(r=='read')reader(a,b);else if(r=='login')login();else if(r=='write')editor(a);else home()}
+ if(r=='story')story(a);else if(r=='read')reader(a,b);else if(r=='games')games();else if(r=='gtag')games(decodeURIComponent(a));else if(r=='game')game(a);else if(r=='gameedit')gameEdit(a);else if(r=='tag')home(decodeURIComponent(a));else if(r=='login')login();else if(r=='write')editor(a);else home()}
 addEventListener('hashchange',route);
 (async()=>{if(sb){const{data}=await sb.auth.getSession();const u=data.session?.user;if(u)user={name:u.user_metadata.username||u.email.split('@')[0]}}else user=L('tale.me');route()})();
 </script></body></html>
