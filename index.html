@@ -6,6 +6,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
 :root{--ink:#16121c;--onacc:#fff;--paper:#fff;--purple:#5e00a6;--gold:#fcd500;--mist:#f2eef7;--line:#ddd5e8}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -104,7 +106,7 @@ async function auth(mode,u,p){
 async function logout(){if(sb)await sb.auth.signOut();localStorage.removeItem('tale.me');user=null;location.hash='#/'}
 const G=()=>/^#\/(games|game|gtag|gameedit)(\/|$)/.test(location.hash);
 const switchBar=()=>`<div class="switch" role="navigation" aria-label="Sections"><a class="sw ${G()?'':'on'}" href="#/">Stories</a><a class="sw ${G()?'on':''}" href="#/games">Games</a></div>`;
-function nav(){$('#nav').innerHTML=(isAdmin()?(G()?'<a class="btn gold" href="#/gameedit/new">New game</a>':'<a class="btn gold" href="#/write/new">New story</a>'):'')+(user?`<span>${esc(user.name)}</span><button class="btn ghost" onclick="logout()">Log out</button>`:'<a class="btn" href="#/login">Log in</a>')}
+function nav(){$('#nav').innerHTML=(isAdmin()?(G()?'<a class="btn gold" href="#/gameedit/new">New game</a>':'<a class="btn gold" href="#/write/new">New story</a>'):'')+(isAdmin()?'<a class="btn ghost" href="#/backup">Backup</a>':'')+(user?`<span>${esc(user.name)}</span><button class="btn ghost" onclick="logout()">Log out</button>`:'<a class="btn" href="#/login">Log in</a>')}
 const words=h=>(h.replace(/<[^>]+>/g,' ').match(/\S+/g)||[]).length;
 const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
 const cover=s=>s.cover||CROWN;
@@ -262,11 +264,45 @@ async function gameEdit(id){
    else if(id=='new'&&!g.link)throw Error('Add a game file or a link.');
    await gapi.save(g);location.hash='#/game/'+g.id}catch(e){$('#e').textContent=e.message}}}
 
+/* ===== Backup ===== */
+const save=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)};
+const stamp=()=>new Date().toISOString().slice(0,10);
+function pdfOf(s){
+ const d=new window.jspdf.jsPDF({unit:'pt',format:'a4'}),W=d.internal.pageSize.getWidth(),H=d.internal.pageSize.getHeight(),M=64,mw=W-2*M;let y=M;
+ const room=n=>{if(y+n>H-M){d.addPage();y=M}};
+ const text=(t,z,st)=>{d.setFont('times',st);d.setFontSize(z);for(const l of d.splitTextToSize(t,mw)){room(z*1.4);d.text(l,M,y+z);y+=z*1.4}y+=z*.3};
+ const img=el=>{try{const p=d.getImageProperties(el.src),w=Math.min(mw,p.width*.75),h=w*p.height/p.width;room(h);d.addImage(el.src,p.fileType,M,y,w,h);y+=h+10}catch(e){}};
+ y=H/3;text(s.title,34,'bold');text('by '+s.author,16,'italic');if((s.tags||[]).length)text(s.tags.map(cap).join(' · '),12,'normal');
+ for(const c of s.chapters){d.addPage();y=M;text(c.title,22,'bold');y+=8;
+  const b=document.createElement('div');b.innerHTML=c.html;
+  for(const el of b.children){if(el.classList.contains('pb')){d.addPage();y=M;continue}
+   if(el.tagName=='IMG'){img(el);continue}
+   const tx=el.textContent.trim();if(tx)text(tx,/^H\d$/.test(el.tagName)?18:12,/^H\d$/.test(el.tagName)?'bold':'normal');
+   el.querySelectorAll('img').forEach(img)}}
+ return d}
+async function backupPage(){
+ if(!isAdmin())return location.hash='#/login';
+ const last=localStorage.getItem('tale.lastBackup');
+ app.innerHTML=`<h1 class="big">Backup</h1><p style="max-width:38rem">Your stories live in Supabase. Download a copy now and then (after finishing a chapter is a good moment) and keep it somewhere safe, like Google Drive.${last?`<br><b>Last backup from this browser: ${esc(last)}</b>`:''}</p>
+ <div class="form wide"><button class="btn" id="b1">Download all stories as PDFs (.zip)</button>
+ <button class="btn gold" id="b2">Download full backup (.json)</button>
+ <button class="btn ghost" id="b3">Restore from a backup file</button><div id="bs" role="status"></div></div>
+ <p style="max-width:38rem" class="note">PDFs are for reading and keeping: plain text, headings, images and page breaks (bold, italics and grey marks are not included). The .json backup keeps everything, including drafts, and is the one to restore from.</p>`;
+ const say=m=>$('#bs').textContent=m,done=()=>{const d=new Date().toLocaleString();localStorage.setItem('tale.lastBackup',d)};
+ $('#b1').onclick=async()=>{try{if(!window.jspdf||!window.JSZip)throw Error('PDF tools did not load. Check your connection and refresh.');say('Making PDFs…');
+  const z=new JSZip();for(const s of await api.list())z.file(s.title.replace(/[^\w\- ]+/g,'').trim()+'.pdf',pdfOf(s).output('arraybuffer'));
+  save(await z.generateAsync({type:'blob'}),'TALE-stories-'+stamp()+'.zip');done();say('Done. Your zip is downloading.')}catch(e){say('Something went wrong: '+e.message)}};
+ $('#b2').onclick=async()=>{try{say('Collecting everything…');const gs=[];for(const g of await gapi.list())gs.push({...g,html:await gapi.html(g.id)});
+  save(new Blob([JSON.stringify({app:'tale',date:new Date().toISOString(),stories:await api.list(),games:gs})],{type:'application/json'}),'TALE-backup-'+stamp()+'.json');done();say('Done. Your backup is downloading.')}catch(e){say('Something went wrong: '+e.message)}};
+ $('#b3').onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='.json';i.onchange=async()=>{try{const j=JSON.parse(await i.files[0].text());if(j.app!='tale')throw Error('That is not a TALE backup file.');
+  if(!confirm('Restore '+j.stories.length+' stories and '+(j.games||[]).length+' games? Items with the same id are overwritten.'))return;
+  for(const s of j.stories)await api.save(s);for(const g of j.games||[])await gapi.save(g);say('Restored. Open the library to check.')}catch(e){say('Restore failed: '+e.message)}};i.click()}}
+
 async function route(){
  if(S&&page&&timer)await commit();
  app.style.padding='';S=null;page=null;document.body.classList.toggle('games',G());$('#logo').src=G()?'assets/logo-blue.png?v=3':'assets/logo.png';nav();
  const[,r,a,b]=location.hash.split('/');
- if(r=='story')story(a);else if(r=='read')reader(a,b);else if(r=='games')games();else if(r=='gtag')games(decodeURIComponent(a));else if(r=='game')game(a);else if(r=='gameedit')gameEdit(a);else if(r=='tag')home(decodeURIComponent(a));else if(r=='login')login();else if(r=='write')editor(a);else home()}
+ if(r=='story')story(a);else if(r=='read')reader(a,b);else if(r=='backup')backupPage();else if(r=='games')games();else if(r=='gtag')games(decodeURIComponent(a));else if(r=='game')game(a);else if(r=='gameedit')gameEdit(a);else if(r=='tag')home(decodeURIComponent(a));else if(r=='login')login();else if(r=='write')editor(a);else home()}
 addEventListener('hashchange',route);
 (async()=>{if(sb){const{data}=await sb.auth.getSession();const u=data.session?.user;if(u)user={name:u.user_metadata.username||u.email.split('@')[0]}}else user=L('tale.me');route()})();
 </script></body></html>
