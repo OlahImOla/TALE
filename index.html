@@ -12,7 +12,7 @@
 body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.5 Archivo,system-ui,sans-serif}
 a{color:inherit}button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-header.top{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:1rem;padding:.6rem clamp(1rem,4vw,3rem)}
+header.top{flex-wrap:wrap;position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:1rem;padding:.6rem clamp(1rem,4vw,3rem)}
 header.top img{height:38px;display:block}header.top nav{margin-left:auto;display:flex;gap:1rem;align-items:center}
 .btn{background:var(--purple);color:var(--onacc);border:0;padding:.55rem 1.1rem;font-weight:600;cursor:pointer;border-radius:2px;text-decoration:none;display:inline-block}
 .btn.ghost{background:none;color:var(--ink);border:1px solid var(--ink)}.btn.gold{background:var(--gold);color:var(--ink)}.btn.danger{background:none;color:#b00020;border:1px solid #b00020}
@@ -26,10 +26,11 @@ h1.big{font-size:clamp(2.4rem,8vw,6.5rem);line-height:.95;letter-spacing:-.04em;
 .tag{font-size:.8rem;padding:.15rem .65rem;border:1px solid var(--purple);color:var(--purple);border-radius:99px;text-decoration:none;background:var(--paper);cursor:pointer}
 a.tag:hover,.tag.on{background:var(--purple);color:var(--onacc)}
 .tags.bar{margin:0 0 1.5rem}
-body.games{--ink:#ffd60a;--paper:#0a1747;--purple:#ffd60a;--gold:#ffd60a;--mist:#12246b;--line:#2b3f94;--onacc:#0a1747}
-.games .btn.gold{background:var(--ink);color:var(--paper)}.games .btn.danger{color:#ff9b9b;border-color:#ff9b9b}.games .err{color:#ff9b9b}
-.games .add:hover{background:var(--ink);color:var(--paper)}
-.ghero{position:relative}.ghero .gt{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;background:linear-gradient(transparent 40%,rgba(10,23,71,.75))}.gt img{max-width:60%;max-height:60%;object-fit:contain}
+body.games{--purple:#0b3fd1;--mist:#eaf0ff;--line:#cfdaf7}
+.switch{display:flex;gap:.8rem;flex-wrap:wrap;margin:0 0 2rem}
+.sw{padding:.75rem 2rem;box-shadow:0 4px 0 rgba(0,0,0,.25);border:2px solid var(--purple);border-radius:99px;font-weight:800;font-size:1.05rem;text-decoration:none;color:var(--purple);background:var(--paper)}
+.sw:hover{background:var(--gold);color:var(--ink);border-color:var(--ink)}.sw.on{background:var(--purple);color:#fff}
+.ghero{position:relative}.ghero .gt{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;background:linear-gradient(transparent 50%,rgba(0,0,0,.45))}.gt img{max-width:60%;max-height:60%;object-fit:contain}
 #play iframe{width:100%;aspect-ratio:16/9;border:2px solid var(--ink);background:#000;margin-top:1.5rem}
 .add{aspect-ratio:16/9;border:3px dashed var(--purple);display:grid;place-items:center;font-size:7rem;font-weight:900;color:var(--purple);text-decoration:none;background:var(--mist)}
 .add:hover{background:var(--gold);border-color:var(--ink);color:var(--ink)}
@@ -98,15 +99,17 @@ async function auth(mode,u,p){
   user={name:us[k].n};localStorage.setItem('tale.me',JSON.stringify(user))}}
 async function logout(){if(sb)await sb.auth.signOut();localStorage.removeItem('tale.me');user=null;location.hash='#/'}
 const G=()=>/^#\/(games|game|gtag|gameedit)(\/|$)/.test(location.hash);
-function nav(){$('#nav').innerHTML='<a href="#/">Stories</a><a href="#/games">Games</a>'+(isAdmin()?(G()?'<a href="#/gameedit/new">New game</a>':'<a href="#/write/new">New story</a>'):'')+(user?`<span>${esc(user.name)}</span><button class="btn ghost" onclick="logout()">Log out</button>`:'<a class="btn" href="#/login">Log in</a>')}
+const switchBar=()=>`<div class="switch" role="navigation" aria-label="Sections"><a class="sw ${G()?'':'on'}" href="#/">Stories</a><a class="sw ${G()?'on':''}" href="#/games">Games</a></div>`;
+function nav(){$('#nav').innerHTML=(isAdmin()?(G()?'<a class="btn gold" href="#/gameedit/new">New game</a>':'<a class="btn gold" href="#/write/new">New story</a>'):'')+(user?`<span>${esc(user.name)}</span><button class="btn ghost" onclick="logout()">Log out</button>`:'<a class="btn" href="#/login">Log in</a>')}
 const words=h=>(h.replace(/<[^>]+>/g,' ').match(/\S+/g)||[]).length;
 const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
 const cover=s=>s.cover||CROWN;
 
 async function home(tag){
- const all=await api.list(),a=tag?all.filter(s=>(s.tags||[]).includes(tag.toLowerCase())):all;
+ app.innerHTML=`<h1 class="big">Stories worth<br>staying up for.</h1>${switchBar()}<p>Loading…</p>`;const h0=location.hash;
+ const all=await api.list();if(location.hash!==h0)return;const a=tag?all.filter(s=>(s.tags||[]).includes(tag.toLowerCase())):all;
  const tags=[...new Set(all.flatMap(s=>s.tags||[]))].sort();
- app.innerHTML=`<h1 class="big">Stories worth<br>staying up for.</h1>
+ app.innerHTML=`<h1 class="big">Stories worth<br>staying up for.</h1>${switchBar()}
  ${!sb?'<div class="note">Demo mode: everything is saved in this browser only. Add your Supabase keys in config.js to go live.</div>':''}
  ${window.dbError?`<div class="note">Database problem: ${esc(window.dbError)}. Did you run supabase-setup.sql? Showing the built-in stories for now.</div>`:''}
 ${tags.length?`<nav class="tags bar" aria-label="Filter by tag"><a class="tag ${tag?'':'on'}" href="#/">All</a>${tags.map(t=>`<a class="tag ${tag&&tag.toLowerCase()==t?'on':''}" href="#/tag/${encodeURIComponent(t)}">${esc(cap(t))}</a>`).join('')}</nav>`:''}
@@ -116,7 +119,7 @@ ${tags.length?`<nav class="tags bar" aria-label="Filter by tag"><a class="tag ${
 
 async function story(id){
  const s=(await api.list()).find(x=>x.id==id);if(!s)return app.innerHTML='<p>Story not found. <a href="#/">Back to library</a></p>';
- app.innerHTML=`<img class="hero" src="${cover(s)}" alt="Cover of ${esc(s.title)}">
+ app.innerHTML=`<p><a href="#/">← All stories</a></p><img class="hero" src="${cover(s)}" alt="Cover of ${esc(s.title)}">
  <h1 class="big">${esc(s.title)}</h1><p>by ${esc(s.author)}</p><div class="tags">${(s.tags||[]).map(t=>`<a class="tag" href="#/tag/${encodeURIComponent(t)}">${esc(cap(t))}</a>`).join('')}</div>
  <p><a class="btn" href="#/read/${s.id}/0">Start reading</a> ${isAdmin()?`<a class="btn ghost" href="#/write/${s.id}">Edit</a> <button class="btn danger" id="del">Delete</button>`:''}</p>
  <ul class="chlist">${s.chapters.map((c,i)=>`<li><a href="#/read/${s.id}/${i}"><span>${esc(c.title)}</span><span>${Math.max(1,Math.round(words(c.html)/230))} min</span></a></li>`).join('')}</ul>`;
@@ -200,8 +203,9 @@ const gapi={
  async del(id){if(sb){await sb.from('games').delete().eq('id',id);return}localStorage.setItem('tale.games',JSON.stringify((L('tale.games')||[]).filter(x=>x.id!=id)))}};
 const chips=(a,h)=>(a||[]).map(t=>h?`<a class="tag" href="#/gtag/${encodeURIComponent(t)}">${esc(cap(t))}</a>`:`<span class="tag">${esc(cap(t))}</span>`).join('');
 async function games(tag){
- const all=await gapi.list(),a=tag?all.filter(g=>(g.tags||[]).includes(tag.toLowerCase())):all,tags=[...new Set(all.flatMap(g=>g.tags||[]))].sort();
- app.innerHTML=`<h1 class="big">Play the<br>story.</h1>
+ app.innerHTML=`<h1 class="big">Play the<br>story.</h1>${switchBar()}<p>Loading…</p>`;const h0=location.hash;
+ const all=await gapi.list();if(location.hash!==h0)return;const a=tag?all.filter(g=>(g.tags||[]).includes(tag.toLowerCase())):all;const tags=[...new Set(all.flatMap(g=>g.tags||[]))].sort();
+ app.innerHTML=`<h1 class="big">Play the<br>story.</h1>${switchBar()}
  ${window.dbError?`<div class="note">Database problem: ${esc(window.dbError)}. Did you run the games part of supabase-setup.sql?</div>`:''}
  ${tags.length?`<nav class="tags bar" aria-label="Filter by tag"><a class="tag ${tag?'':'on'}" href="#/games">All</a>${tags.map(t=>`<a class="tag ${tag&&tag.toLowerCase()==t?'on':''}" href="#/gtag/${encodeURIComponent(t)}">${esc(cap(t))}</a>`).join('')}</nav>`:''}
  <div class="grid">${isAdmin()?'<a class="add" href="#/gameedit/new" aria-label="Add a game">+</a>':''}
@@ -209,7 +213,7 @@ async function games(tag){
  ${!a.length&&!isAdmin()?'<p>No games here yet. Check back soon.</p>':''}`}
 async function game(id){
  const g=(await gapi.list()).find(x=>x.id==id);if(!g)return app.innerHTML='<p>Game not found. <a href="#/games">Back to games</a></p>';
- app.innerHTML=`<div class="ghero"><img class="hero" src="${g.cover||CROWN}" alt="Cover of ${esc(g.title)}">${g.logo?`<div class="gt"><img src="${g.logo}" alt=""></div>`:''}</div>
+ app.innerHTML=`<p><a href="#/games">← All games</a></p><div class="ghero"><img class="hero" src="${g.cover||CROWN}" alt="Cover of ${esc(g.title)}">${g.logo?`<div class="gt"><img src="${g.logo}" alt=""></div>`:''}</div>
  <h1 class="big">${esc(g.title)}</h1><div class="tags">${chips(g.tags,1)}</div><p style="max-width:40rem;white-space:pre-line">${esc(g.description)}</p>
  <p><button class="btn gold" id="pl">Play</button> ${isAdmin()?`<a class="btn ghost" href="#/gameedit/${g.id}">Edit</a> <button class="btn danger" id="del">Delete</button>`:''}</p><div id="play"></div>`;
  $('#pl').onclick=async()=>{if(g.link)return window.open(g.link,'_blank','noopener');
@@ -246,7 +250,7 @@ async function gameEdit(id){
 
 async function route(){
  if(S&&page&&timer)await commit();
- app.style.padding='';S=null;page=null;document.body.classList.toggle('games',G());$('#logo').src=G()?'assets/logo-games.png':'assets/logo.png';nav();
+ app.style.padding='';S=null;page=null;document.body.classList.toggle('games',G());$('#logo').src=G()?'assets/logo-blue.png?v=3':'assets/logo.png';nav();
  const[,r,a,b]=location.hash.split('/');
  if(r=='story')story(a);else if(r=='read')reader(a,b);else if(r=='games')games();else if(r=='gtag')games(decodeURIComponent(a));else if(r=='game')game(a);else if(r=='gameedit')gameEdit(a);else if(r=='tag')home(decodeURIComponent(a));else if(r=='login')login();else if(r=='write')editor(a);else home()}
 addEventListener('hashchange',route);
