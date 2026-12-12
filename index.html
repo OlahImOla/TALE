@@ -59,6 +59,10 @@ body.games{--purple:#0b3fd1;--mist:#eaf0ff;--line:#cfdaf7}
 #page h2{font-size:30px;margin:.6em 0 .3em;line-height:1.2}#page img{max-width:100%;height:auto}
 #page .pb{height:auto;font-size:12px;text-align:center;color:#8a8294;border-top:1px dashed #8a8294;width:100%;margin:2rem 0;padding-top:.2rem}#page .pb::after{content:"Page break";font-family:Archivo}
 .read .pb::after{content:""}
+#ref{font-family:"Times New Roman",Times,serif;font-size:18px;line-height:1.6;background:var(--mist);padding:2rem;margin:1.5rem 0}#ref .lab{font:700 13px Archivo,sans-serif;color:#6b6475;margin-bottom:1rem}
+.dual{display:grid;grid-template-columns:1fr 1fr;gap:1rem;padding:0 1rem}.dual #page{max-width:none;margin:1.5rem 0}.dual #ref{max-height:calc(100vh - 150px);overflow:auto;position:sticky;top:110px}
+.read [style*="background-color"]{background:none!important}.ph{font-size:.7rem;margin-left:.4rem;opacity:.75}
+@media(max-width:900px){.dual{grid-template-columns:1fr}.dual #ref{position:static;max-height:40vh}}
 @media(max-width:760px){.ed{grid-template-columns:1fr}.side{border-right:0;border-bottom:1px solid var(--line)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
@@ -142,7 +146,7 @@ function login(){
 /* ===== Editor ===== */
 let S,cur=0,timer,page;
 const ex=(c,v)=>{page.focus();document.execCommand(c,false,v)};
-function flush(){if(!S||!page)return;S.chapters[cur].html=page.innerHTML;S.title=$('#ti').value.trim()||'Untitled story'}
+function flush(){if(!S||!page)return;{const c=S.chapters[cur];c[c.phase=='final'?'final':'html']=page.innerHTML}S.title=$('#ti').value.trim()||'Untitled story'}
 function queue(){$('#st').textContent='Saving…';clearTimeout(timer);timer=setTimeout(commit,700)}
 async function commit(){clearTimeout(timer);flush();try{await api.save(S);$('#st').textContent='Saved'}catch(e){$('#st').textContent='Not saved: '+e.message}}
 function resize(file,w,h,crop,png){return new Promise(r=>{const im=new Image();im.onload=()=>{let W=w,H=h;
@@ -165,26 +169,36 @@ async function editor(id){
  <section><div class="tools" role="toolbar"><span class="fn">Times New Roman</span>
  <select id="sz" aria-label="Font size">${sizes.map(z=>`<option ${z==18?'selected':''}>${z}</option>`).join('')}</select>
  <button data-c="b"><b>B</b></button><button data-c="i"><i>I</i></button><button data-c="bi"><b><i>BI</i></b></button>
- <button data-c="h">Heading</button><button data-c="p">Normal text</button><button data-c="pb">Page break</button><button data-c="img">Add image</button><span id="st">Saved</span></div>
+ <button data-c="h">Heading</button><button data-c="p">Normal text</button><button data-c="pb">Page break</button><button data-c="img">Add image</button>
+ <select id="ph" aria-label="Chapter phase"><option value="first">First draft</option><option value="editing">Editing</option><option value="final">Final draft</option></select>
+ <button data-c="hl" id="hl" hidden title="Mark a scene or section you plan to change">Grey highlight</button><button data-c="cp" id="cp" hidden>Copy first draft here</button><button class="gold" data-c="pub" id="pub" hidden>Publish final draft</button><span id="st">Saved</span></div>
  <input class="title-in" id="ti" value="${esc(S.title)}" aria-label="Story title">
- <div id="page" contenteditable="true" spellcheck="true"></div></section></div>`;
- page=$('#page');page.innerHTML=S.chapters[cur].html;
+ <div id="wrap"><div id="ref" hidden></div><div id="page" contenteditable="true" spellcheck="true"></div></div></section></div>`;
+ page=$('#page');
+ const mount=()=>{const c=S.chapters[cur],ph=c.phase||'first',f=ph=='final';
+  $('#wrap').className=f?'dual':'';$('#ref').hidden=!f;if(f)$('#ref').innerHTML='<div class="lab">First draft (reference)</div>'+c.html;
+  page.innerHTML=(f?c.final:c.html)||'<p><br></p>';$('#ph').value=ph;$('#hl').hidden=ph!='editing';$('#pub').hidden=$('#cp').hidden=!f};mount();
+
  page.oninput=queue;$('#ti').oninput=queue;
- const list=()=>{$('#chs').innerHTML=S.chapters.map((c,i)=>`<li class="${i==cur?'on':''}"><button class="c" data-i="${i}">${esc(c.title)}</button><button class="x" data-d="${i}" aria-label="Delete chapter">✕</button></li>`).join('')+`<li><input id="rn" value="${esc(S.chapters[cur].title)}" aria-label="Chapter name"></li>`;
-  $('#rn').oninput=e=>{S.chapters[cur].title=e.target.value;$('#chs .on .c').textContent=e.target.value;queue()}};list();
+ const list=()=>{$('#chs').innerHTML=S.chapters.map((c,i)=>`<li class="${i==cur?'on':''}"><button class="c" data-i="${i}">${esc(c.title)}${c.phase&&c.phase!='first'?`<span class="ph">${c.phase=='final'?'Final':'Editing'}</span>`:''}</button><button class="x" data-d="${i}" aria-label="Delete chapter">✕</button></li>`).join('')+`<li><input id="rn" value="${esc(S.chapters[cur].title)}" aria-label="Chapter name"></li>`;
+  $('#rn').oninput=e=>{S.chapters[cur].title=e.target.value;$('#chs .on .c').firstChild.textContent=e.target.value;queue()}};list();
  S.tags=S.tags||[];const tg=()=>{$('#tg').innerHTML=S.tags.map((t,i)=>`<button class="tag" data-t="${i}" title="Remove tag">${esc(cap(t))} ✕</button>`).join('')};tg();
  $('#tg').onclick=e=>{const i=e.target.dataset.t;if(i!=null){S.tags.splice(+i,1);tg();queue()}};
  $('#tin').onkeydown=e=>{if(e.key=='Enter'||e.key==','){e.preventDefault();const v=e.target.value.trim().toLowerCase().slice(0,30);if(v&&!S.tags.includes(v)){S.tags.push(v);tg();queue()}e.target.value=''}};
  $('#chs').onclick=async e=>{const i=e.target.dataset.i,d=e.target.dataset.d;
-  if(i!=null){flush();cur=+i;page.innerHTML=S.chapters[cur].html;list();commit()}
-  if(d!=null&&S.chapters.length>1&&confirm('Delete this chapter?')){S.chapters.splice(+d,1);cur=Math.max(0,Math.min(cur,S.chapters.length-1));page.innerHTML=S.chapters[cur].html;list();commit()}};
- $('#addch').onclick=()=>{flush();S.chapters.push({id:uid(),title:'Chapter '+(S.chapters.length+1),html:'<p><br></p>'});cur=S.chapters.length-1;page.innerHTML=S.chapters[cur].html;list();commit()};
+  if(i!=null){flush();cur=+i;mount();list();commit()}
+  if(d!=null&&S.chapters.length>1&&confirm('Delete this chapter?')){S.chapters.splice(+d,1);cur=Math.max(0,Math.min(cur,S.chapters.length-1));mount();list();commit()}};
+ $('#addch').onclick=()=>{flush();S.chapters.push({id:uid(),title:'Chapter '+(S.chapters.length+1),html:'<p><br></p>'});cur=S.chapters.length-1;mount();list();commit()};
+ $('#ph').onchange=e=>{flush();S.chapters[cur].phase=e.target.value;mount();list();commit()};
  $('#cv').onclick=()=>pick(async f=>{S.cover=await resize(f,1920,1080,true);$('#cv').style.backgroundImage=`url('${S.cover}')`;$('#cv').textContent='';commit()});
  $('#sz').onchange=e=>{ex('fontSize','7');page.querySelectorAll('font[size="7"]').forEach(f=>{const s=document.createElement('span');s.style.fontSize=e.target.value+'px';s.innerHTML=f.innerHTML;f.replaceWith(s)});queue()};
  document.querySelector('.tools').onmousedown=e=>{if(e.target.tagName=='BUTTON')e.preventDefault()};
  document.querySelector('.tools').onclick=e=>{const c=e.target.closest('button')?.dataset.c;if(!c)return;
   if(c=='b')ex('bold');if(c=='i')ex('italic');
   if(c=='bi'){const b=document.queryCommandState('bold'),i=document.queryCommandState('italic');if(b&&i){ex('bold');ex('italic')}else{if(!b)ex('bold');if(!i)ex('italic')}}
+  if(c=='hl'){document.execCommand('styleWithCSS',false,true);const on=document.queryCommandValue('hiliteColor').replace(/\s/g,'')=='rgb(207,207,207)';ex('hiliteColor',on?'transparent':'#cfcfcf')}
+  if(c=='cp'&&(!page.textContent.trim()||confirm('Replace the final draft with a copy of the first draft?'))){const d=document.createElement('div');d.innerHTML=S.chapters[cur].html;d.querySelectorAll('[style*="background-color"]').forEach(x=>x.style.backgroundColor='');page.innerHTML=d.innerHTML}
+  if(c=='pub'&&confirm('Publish this final draft? It replaces the first draft of this chapter.')){flush();const k=S.chapters[cur];k.prev=k.html;k.html=k.final;k.final='';k.phase='first';mount();list();commit()}
   if(c=='h')ex('formatBlock','h2');if(c=='p')ex('formatBlock','p');
   if(c=='pb')ex('insertHTML','<div class="pb" contenteditable="false"></div><p><br></p>');
   if(c=='img'){const r=getSelection().rangeCount?getSelection().getRangeAt(0):null;pick(async f=>{const u=await resize(f,1100,0,false);page.focus();if(r){getSelection().removeAllRanges();getSelection().addRange(r)}ex('insertImage',u);queue()})}
